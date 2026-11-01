@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="card" style="max-width:560px">
+  <h1>Create an account</h1>
+  <form method="post">
+    {{ csrf() }}
+    <label for="role">I am a</label>
+    <select id="role" name="role">
+      <option value="candidate">Candidate (looking for a job)</option>
+      <option value="issuer">Issuer (university, training body or employer that issues credentials)</option>
+      <option value="employer">Employer (hiring)</option>
+    </select>
+    <label for="display_name">Full name, or organisation name</label>
+    <input id="display_name" name="display_name" type="text" required>
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username" required>
+    <p class="muted small">3-30 characters: lowercase letters, digits or underscore.</p>
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required>
+    <p class="muted small">At least 6 characters. Issuer accounts are registered on the blockchain when created.</p>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+</div>
+{% endblock %}

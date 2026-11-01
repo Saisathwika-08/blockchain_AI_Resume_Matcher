@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, bar, chips %}
+{% block title %}{{ cand.display_name }}{% endblock %}
+{% block content %}
+<p>{% if job %}<a href="{{ url_for('employer_job', job_id=job.id) }}">&larr; Back to {{ job.title }}</a>{% else %}<a href="{{ url_for('employer_home') }}">&larr; Employer dashboard</a>{% endif %}</p>
+<h1>{{ cand.display_name }}</h1>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Profile read by the AI</h3>
+    <p><strong>Skills:</strong><br>{{ chips(profile.skills, "match") if profile.skills else "None recognised" }}</p>
+    <p><strong>Experience stated:</strong> {{ "%g"|format(profile.years) ~ " years" if profile.years else "Not stated" }}<br>
+       <strong>Education level:</strong> {{ profile.education }}</p>
+    {% if fit %}
+      <h3 style="margin-top:16px">Fit for {{ job.title }}</h3>
+      <p>{{ bar(fit.score) }}</p>
+      <p class="small">
+        {% if fit.matched %}Matched: {{ chips(fit.matched, "match") }}<br>{% endif %}
+        {% if fit.related %}Related: {{ chips(fit.related, "rel") }}<br>{% endif %}
+        {% if fit.missing %}Missing: {{ chips(fit.missing, "miss") }}{% endif %}
+      </p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Resume integrity {{ badge(integrity.status) }}</h3>
+    <dl class="kv">
+      <dt>Version</dt><dd>{{ resume.version }}, registered in block #{{ integrity.block }}</dd>
+      <dt>Hash on chain</dt><dd><code class="hash">{{ integrity.chain_hash }}</code></dd>
+      <dt>Hash of this text</dt><dd><code class="hash">{{ integrity.current_hash }}</code></dd>
+    </dl>
+    {% if integrity.status == "tampered" %}<p style="margin-top:12px"><strong>This resume was changed after it was registered. Do not rely on it.</strong></p>{% endif %}
+  </div>
+</div>
+
+<div class="card plain" style="margin-top:24px">
+  <h3>Credentials</h3>
+  {% if creds %}
+  <table>
+    <tr><th>ID</th><th>Credential</th><th>Issued by</th><th>Status</th><th>Mentioned in resume</th></tr>
+    {% for c in creds %}
+    <tr><td><a href="{{ url_for('verify', id=c.credential_id) }}">{{ c.credential_id }}</a></td><td>{{ c.title }}</td><td>{{ c.issuer_org }}</td>
+        <td>{{ badge(c.check.status) }}</td><td>{{ "Yes" if c.in_resume else "No" }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">This candidate has no credentials on the blockchain.</p>{% endif %}
+</div>
+
+<div class="card plain">
+  <h3>Resume text</h3>
+  <pre class="resume">{{ resume.text }}</pre>
+</div>
+{% endblock %}

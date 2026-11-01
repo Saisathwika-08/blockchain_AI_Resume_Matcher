@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Trusted hiring, matched by AI</h1>
+  <p class="muted">Credentials are verified and resume fingerprints are stored on a blockchain. An AI pipeline then parses resumes and jobs, builds embeddings and ranks the best matches.</p>
+  <div class="stats">
+    <div><strong>{{ blocks }}</strong>blocks on the ledger</div>
+    <div><strong>{{ txs }}</strong>transactions recorded</div>
+    <div><strong>{{ "Valid" if valid else "Broken" }}</strong>ledger status</div>
+  </div>
+  {% if not user %}<p><a class="btn" href="{{ url_for('register') }}">Create an account</a> <a class="btn secondary" href="{{ url_for('login') }}">Sign in</a></p>{% endif %}
+</section>
+
+<div class="grid3" style="margin-top:24px">
+  <div class="card"><h3>Candidate</h3>
+    <p>Upload a resume. It is parsed, its SHA-256 hash is registered on the blockchain, and you decide whether employers may see it. See which jobs fit you best.</p></div>
+  <div class="card"><h3>Issuer</h3>
+    <p>Universities and training bodies register as issuers and issue credentials to candidates. A credential can be revoked later, and the change is public.</p></div>
+  <div class="card"><h3>Employer</h3>
+    <p>Post a job and get candidates ranked by fit. Each one shows whether the resume is untampered and how many of their credentials are verified.</p></div>
+</div>
+
+<div class="card plain" style="margin-top:24px">
+  <h3>Try it in four steps</h3>
+  <ol class="steps">
+    <li>Register an <strong>issuer</strong>, then a <strong>candidate</strong>, then an <strong>employer</strong> (or run <code>python seed.py</code> to load demo accounts).</li>
+    <li>As the issuer, issue a credential to the candidate. As the candidate, upload a resume and keep sharing switched on.</li>
+    <li>As the employer, post a job and open it to see the ranked candidates, the score breakdown and the verification status.</li>
+    <li>Open the <a href="{{ url_for('explorer') }}">blockchain explorer</a> to see every action as a block, or <a href="{{ url_for('verify') }}">verify a credential</a> by its ID without signing in.</li>
+  </ol>
+</div>
+{% endblock %}

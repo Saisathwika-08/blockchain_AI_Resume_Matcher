@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Blockchain AI Resume &amp; Job Matcher{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% from "_macros.html" import csrf %}
+<nav class="nav"><div class="inner">
+  <a class="brand" href="{{ url_for('index') }}">Blockchain AI Resume &amp; Job Matcher</a>
+  <a href="{{ url_for('verify') }}">Verify a credential</a>
+  <a href="{{ url_for('explorer') }}">Blockchain explorer</a>
+  {% if user %}
+    <a href="{{ url_for('dashboard') }}">My dashboard ({{ user.role }})</a>
+    <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button class="link" type="submit">Sign out {{ user.username }}</button></form>
+  {% else %}
+    <a href="{{ url_for('login') }}">Sign in</a>
+    <a href="{{ url_for('register') }}">Create account</a>
+  {% endif %}
+</div></nav>
+<main>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer>Prototype: a single-node blockchain ledger written in Python (SHA-256 blocks, proof-of-work, smart-contract rules) with an AI resume matcher.</footer>
+</body>
+</html>

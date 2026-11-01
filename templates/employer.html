@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}Employer dashboard{% endblock %}
+{% block content %}
+<h1>Employer dashboard</h1>
+<p class="muted">{{ user.display_name }}</p>
+
+<div class="card">
+  <h3>Post a job</h3>
+  <p class="muted">Mention the skills, years of experience and education you need. The AI reads them from the description.</p>
+  <form method="post" action="{{ url_for('employer_create_job') }}">
+    {{ csrf() }}
+    <label for="title">Job title</label>
+    <input id="title" name="title" type="text" required>
+    <label for="description">Description and requirements</label>
+    <textarea id="description" name="description" required placeholder="We need a Machine Learning Engineer with Python, PyTorch and SQL. 2+ years of experience. Bachelor's degree."></textarea>
+    <button class="btn" type="submit">Post job</button>
+  </form>
+</div>
+
+<div class="card plain">
+  <h3>Your jobs</h3>
+  {% if jobs %}
+  <table>
+    <tr><th>Title</th><th>Posted</th><th></th></tr>
+    {% for j in jobs %}
+    <tr><td>{{ j.title }}</td><td>{{ j.created_at }}</td>
+        <td><a class="btn small" href="{{ url_for('employer_job', job_id=j.id) }}">Ranked candidates</a></td></tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">You have not posted a job yet.</p>{% endif %}
+</div>
+{% endblock %}

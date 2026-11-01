@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge %}
+{% block title %}Verify a credential{% endblock %}
+{% block content %}
+<h1>Verify a credential</h1>
+<p class="muted">Anyone can check a credential, no account needed. The page recomputes the credential's fingerprint and compares it with the record on the blockchain.</p>
+<div class="card">
+  <form method="get" action="{{ url_for('verify') }}">
+    <label for="id">Credential ID</label>
+    <input id="id" name="id" type="search" placeholder="CRED-XXXXXXXXXX" value="{{ cred_id }}" required>
+    <button class="btn" type="submit">Verify</button>
+  </form>
+</div>
+
+{% if result is not none %}
+  {% if not result %}
+    <div class="flash bad">No credential with the ID {{ cred_id }} exists.</div>
+  {% else %}
+    <div class="card plain">
+      <h3>{{ result.title }} {{ badge(result.check.status) }}</h3>
+      <dl class="kv">
+        <dt>Holder</dt><dd>{{ result.holder_name }} ({{ result.holder_username }})</dd>
+        <dt>Issued by</dt><dd>{{ result.issuer_org }}</dd>
+        <dt>Issued on</dt><dd>{{ result.issued_at }}</dd>
+        <dt>Details</dt><dd>{{ result.details or "None" }}</dd>
+        {% if result.check.status != "not_found" %}
+        <dt>On-chain record</dt><dd>Block #{{ result.check.block }}</dd>
+        <dt>Hash on chain</dt><dd><code class="hash">{{ result.check.chain_hash }}</code></dd>
+        <dt>Hash recomputed</dt><dd><code class="hash">{{ result.check.current_hash }}</code></dd>
+        {% endif %}
+        {% if result.check.status == "revoked" %}<dt>Revoked in</dt><dd>Block #{{ result.check.revoked_block }}</dd>{% endif %}
+      </dl>
+      {% if result.check.status == "tampered" %}<p style="margin-top:12px"><strong>The stored details no longer match the fingerprint recorded on the blockchain.</strong></p>{% endif %}
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}

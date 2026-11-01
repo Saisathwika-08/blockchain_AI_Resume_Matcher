@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Blockchain explorer{% endblock %}
+{% block content %}
+<h1>Blockchain explorer</h1>
+<p class="muted">Every action in the app is a transaction mined into its own block. Each block stores the hash of the one before it, so changing any old block breaks every block after it.</p>
+
+<div class="card">
+  <div class="stats">
+    <div><strong>{{ blocks|length }}</strong>blocks</div>
+    <div><strong>{{ difficulty }}</strong>leading zeros required (proof-of-work)</div>
+    <div><strong>{{ "Valid" if valid else "Broken" }}</strong>chain status</div>
+  </div>
+  {% if valid %}
+    <p>Every block's hash, proof-of-work and link to the previous block checked out.</p>
+  {% else %}
+    <p><strong>Validation failed. The ledger has been changed outside the app:</strong></p>
+    <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+  {% endif %}
+  <p class="small">Transactions by type:
+    {% for name, n in counts|dictsort %}<span class="badge muted">{{ name }}: {{ n }}</span> {% endfor %}</p>
+</div>
+
+{% for b in blocks %}
+<details class="block {{ '' if valid else 'broken' }}" {% if loop.index <= 3 %}open{% endif %}>
+  <summary>Block #{{ b.index }} &middot; {{ b.transactions[0].type if b.transactions else "empty" }} &middot; {{ b.timestamp }}</summary>
+  <dl class="kv">
+    <dt>Hash</dt><dd><code class="hash">{{ b.hash }}</code></dd>
+    <dt>Previous hash</dt><dd><code class="hash">{{ b.previous_hash }}</code></dd>
+    <dt>Nonce</dt><dd>{{ b.nonce }}</dd>
+    {% for tx in b.transactions %}
+    <dt>Transaction</dt><dd>{{ tx.type }} by <strong>{{ tx.actor }}</strong></dd>
+    {% for k, v in tx.payload.items() %}<dt>{{ k }}</dt><dd>{% if v|string|length > 40 %}<code class="hash">{{ v }}</code>{% else %}{{ v }}{% endif %}</dd>{% endfor %}
+    {% endfor %}
+  </dl>
+</details>
+{% endfor %}
+{% endblock %}

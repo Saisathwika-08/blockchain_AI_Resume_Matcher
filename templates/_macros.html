@@ -1,0 +1,19 @@
+{% macro badge(status) -%}
+{%- set labels = {"valid": ["Verified", "ok"], "revoked": ["Revoked", "bad"], "tampered": ["Tampered", "bad"],
+  "not_found": ["Not on chain", "bad"], "intact": ["Integrity intact", "ok"], "unregistered": ["Not registered", "muted"]} -%}
+{%- set l = labels.get(status, [status, "muted"]) -%}
+<span class="badge {{ l[1] }}">{{ l[0] }}</span>
+{%- endmacro %}
+
+{% macro bar(pct) -%}
+{%- set p = pct|round(0)|int -%}
+<span class="bar" role="img" aria-label="{{ p }} percent"><span style="width: {{ p }}%"></span></span><strong>{{ p }}%</strong>
+{%- endmacro %}
+
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro chips(items, kind) -%}
+{%- for s in items %}<span class="chip {{ kind }}">{{ s }}</span>{% endfor -%}
+{%- endmacro %}

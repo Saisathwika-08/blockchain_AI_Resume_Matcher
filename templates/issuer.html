@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, csrf %}
+{% block title %}Issuer dashboard{% endblock %}
+{% block content %}
+<h1>Issuer dashboard</h1>
+<p class="muted">{{ user.display_name }}{% if registered %} &middot; registered on the blockchain in block #{{ registered.block }}{% endif %}</p>
+
+<div class="card">
+  <h3>Issue a credential</h3>
+  <p class="muted">The credential's fingerprint is recorded on the blockchain. Only registered issuers can do this.</p>
+  <form method="post" action="{{ url_for('issuer_issue') }}">
+    {{ csrf() }}
+    <label for="holder">Candidate username</label>
+    <input id="holder" name="holder" type="text" required>
+    <label for="title">Credential title</label>
+    <input id="title" name="title" type="text" placeholder="B.Tech in Computer Science" required>
+    <label for="details">Details (optional)</label>
+    <textarea id="details" name="details" style="min-height:80px" placeholder="Year, grade, scope..."></textarea>
+    <button class="btn" type="submit">Issue and record on the blockchain</button>
+  </form>
+</div>
+
+<div class="card plain">
+  <h3>Credentials you issued</h3>
+  {% if issued %}
+  <table>
+    <tr><th>ID</th><th>Holder</th><th>Credential</th><th>Issued</th><th>Status</th><th></th></tr>
+    {% for c in issued %}
+    <tr>
+      <td><a href="{{ url_for('verify', id=c.credential_id) }}">{{ c.credential_id }}</a></td>
+      <td>{{ c.holder_name }} ({{ c.holder_username }})</td>
+      <td>{{ c.title }}</td><td>{{ c.issued_at }}</td>
+      <td>{{ badge(c.check.status) }}</td>
+      <td>{% if c.check.status == "valid" %}
+        <form method="post" action="{{ url_for('issuer_revoke', cred_id=c.credential_id) }}" class="inline">
+          {{ csrf() }}<button class="btn danger small" type="submit">Revoke</button></form>
+      {% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">You have not issued any credentials yet.</p>{% endif %}
+</div>
+{% endblock %}
